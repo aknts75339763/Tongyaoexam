@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KWCS 工业安全健康状况调查可视化系统 | 2006 제1차 근로환경조사</title>
+<meta name="description" content="基于韩国第1次劳动环境调查(KWCS)10,043名劳动者实证数据的工业安全健康可视化分析门户">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-primary: #0A0E1A;
+  --bg-secondary: #0F1525;
+  --bg-card: #141929;
+  --bg-card-hover: #1A2035;
+  --accent-blue: #2563EB;
+  --accent-cyan: #06B6D4;
+  --accent-amber: #F59E0B;
+  --accent-red: #EF4444;
+  --accent-green: #10B981;
+  --accent-purple: #8B5CF6;
+  --text-primary: #F0F4FF;
+  --text-secondary: #8B9BB8;
+  --text-muted: #4A5568;
+  --border: rgba(255,255,255,0.07);
+  --border-accent: rgba(37,99,235,0.4);
+  --glow-blue: 0 0 40px rgba(37,99,235,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  font-family:'Space Grotesk','Noto Sans SC','Noto Sans KR',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ─── ANIMATED GRID BG ─── */
+body::before{
+  content:'';
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background-image:
+    linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;z-index:0;
+}
+
+/* ─── NAVBAR ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(10,14,26,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;
+  height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-logo{
+  display:flex;align-items:center;gap:12px;
+  font-size:15px;font-weight:600;letter-spacing:0.02em;
+}
+.logo-badge{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--accent-blue);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;
+  letter-spacing:0.05em;
+}
+.nav-tags{display:flex;gap:8px;}
+.nav-tag{
+  font-size:11px;padding:4px 10px;border-radius:20px;
+  border:1px solid var(--border);color:var(--text-secondary);
+  background:rgba(255,255,255,0.03);
+}
+.nav-tag.live{
+  border-color:rgba(16,185,129,0.4);
+  color:var(--accent-green);
+  background:rgba(16,185,129,0.08);
+}
+
+/* ─── HERO ─── */
+.hero{
+  position:relative;z-index:1;
+  padding:120px 2rem 60px;
+  max-width:1200px;margin:0 auto;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--accent-cyan);
+  border:1px solid rgba(6,182,212,0.3);
+  background:rgba(6,182,212,0.06);
+  padding:5px 14px;border-radius:20px;
+  margin-bottom:28px;
+}
+.eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--accent-cyan);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+h1.hero-title{
+  font-size:clamp(32px,5vw,60px);
+  font-weight:700;
+  line-height:1.1;
+  letter-spacing:-0.02em;
+  margin-bottom:16px;
+  background:linear-gradient(135deg,#F0F4FF 0%,#93C5FD 50%,#7DD3FC 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:16px;color:var(--text-secondary);
+  max-width:640px;line-height:1.7;
+  margin-bottom:40px;
+}
+.hero-kpis{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:16px;margin-bottom:0;
+}
+.kpi-card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:20px;
+  position:relative;overflow:hidden;
+  transition:border-color 0.3s,transform 0.3s;
+}
+.kpi-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--kpi-color,var(--accent-blue));
+}
+.kpi-card:hover{border-color:var(--border-accent);transform:translateY(-2px);}
+.kpi-label{font-size:11px;color:var(--text-secondary);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;}
+.kpi-value{font-size:32px;font-weight:700;line-height:1;color:var(--kpi-color,var(--text-primary));}
+.kpi-unit{font-size:13px;color:var(--text-secondary);margin-top:4px;}
+
+/* ─── SECTIONS ─── */
+.container{max-width:1200px;margin:0 auto;padding:0 2rem;}
+section{padding:60px 0;position:relative;z-index:1;}
+.section-header{margin-bottom:32px;}
+.section-label{
+  font-size:11px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--accent-blue);margin-bottom:8px;
+}
+.section-title{font-size:26px;font-weight:600;letter-spacing:-0.01em;}
+.section-divider{
+  width:100%;height:1px;
+  background:var(--border);
+  margin:0;
+}
+
+/* ─── GRID LAYOUTS ─── */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(500px,1fr));gap:24px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:24px;}
+@media(max-width:900px){
+  .grid-2,.grid-2-1{grid-template-columns:1fr;}
+}
+
+/* ─── CHART CARD ─── */
+.chart-card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:24px;
+  transition:border-color 0.3s;
+}
+.chart-card:hover{border-color:rgba(255,255,255,0.12);}
+.chart-card-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:20px;
+}
+.chart-card-title{font-size:15px;font-weight:500;}
+.chart-card-sub{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+.chart-badge{
+  font-size:10px;padding:3px 8px;border-radius:4px;font-weight:500;
+  letter-spacing:0.04em;
+}
+.badge-blue{background:rgba(37,99,235,0.15);color:#60A5FA;border:1px solid rgba(37,99,235,0.3);}
+.badge-amber{background:rgba(245,158,11,0.15);color:#FCD34D;border:1px solid rgba(245,158,11,0.3);}
+.badge-red{background:rgba(239,68,68,0.15);color:#FCA5A5;border:1px solid rgba(239,68,68,0.3);}
+.badge-green{background:rgba(16,185,129,0.15);color:#6EE7B7;border:1px solid rgba(16,185,129,0.3);}
+
+/* ─── CUSTOM LEGEND ─── */
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:12px;color:var(--text-secondary);}
+.legend-item{display:flex;align-items:center;gap:6px;}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+/* ─── HAZARD BARS ─── */
+.hazard-list{display:flex;flex-direction:column;gap:12px;}
+.hazard-item{display:flex;align-items:center;gap:12px;}
+.hazard-name{font-size:12px;color:var(--text-secondary);width:80px;flex-shrink:0;text-align:right;}
+.hazard-bar-wrap{flex:1;background:rgba(255,255,255,0.05);border-radius:4px;height:20px;overflow:hidden;position:relative;}
+.hazard-bar{height:100%;border-radius:4px;transition:width 1.5s cubic-bezier(0.16,1,0.3,1);}
+.hazard-pct{font-size:11px;color:var(--text-secondary);width:36px;text-align:right;flex-shrink:0;}
+
+/* ─── STAT ROWS ─── */
+.stat-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.stat-row:last-child{border-bottom:none;}
+.stat-row-label{font-size:13px;color:var(--text-secondary);}
+.stat-row-value{font-size:14px;font-weight:500;}
+.stat-row-bar{
+  width:100px;height:4px;
+  background:rgba(255,255,255,0.08);
+  border-radius:2px;overflow:hidden;
+}
+.stat-row-fill{height:100%;border-radius:2px;background:var(--accent-blue);}
+
+/* ─── HARASSMENT TABLE ─── */
+.harassment-grid{display:flex;flex-direction:column;gap:10px;}
+.harass-item{
+  display:flex;align-items:center;gap:14px;
+  padding:10px 14px;border-radius:8px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+}
+.harass-icon{font-size:20px;flex-shrink:0;}
+.harass-label{flex:1;font-size:13px;color:var(--text-secondary);}
+.harass-count{font-size:18px;font-weight:600;color:var(--accent-amber);}
+.harass-rate{font-size:11px;color:var(--text-muted);}
+
+/* ─── REGION MAP ALT ─── */
+.region-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.region-cell{
+  padding:10px 8px;border-radius:8px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  text-align:center;cursor:default;
+  transition:background 0.2s,border-color 0.2s;
+}
+.region-cell:hover{background:rgba(37,99,235,0.1);border-color:rgba(37,99,235,0.3);}
+.region-cell-name{font-size:11px;color:var(--text-secondary);margin-bottom:4px;}
+.region-cell-val{font-size:15px;font-weight:600;}
+
+/* ─── HEALTH DONUT ROW ─── */
+.health-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;}
+.health-item{
+  padding:14px;border-radius:10px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  text-align:center;
+}
+.health-num{font-size:22px;font-weight:700;color:var(--accent-red);}
+.health-lbl{font-size:11px;color:var(--text-secondary);margin-top:4px;}
+.health-pct{font-size:10px;color:var(--text-muted);margin-top:2px;}
+
+/* ─── FOOTER ─── */
+footer{
+  border-top:1px solid var(--border);
+  padding:32px 2rem;
+  text-align:center;
+  color:var(--text-muted);
+  font-size:12px;
+  position:relative;z-index:1;
+}
+footer a{color:var(--accent-blue);text-decoration:none;}
+
+/* ─── SCROLL REVEAL ─── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s,transform 0.7s;}
+.reveal.visible{opacity:1;transform:none;}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-badge">KW</div>
+    <div>
+      <div>KWCS 安全健康洞察</div>
+      <div style="font-size:10px;color:var(--text-secondary);font-weight:400;">제1차 근로환경조사 · 2006</div>
+    </div>
+  </div>
+  <div class="nav-tags">
+    <span class="nav-tag live">● LIVE DATA</span>
+    <span class="nav-tag">N=10,043</span>
+    <span class="nav-tag">KWCS-1</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">
+    <span class="eyebrow-dot"></span>
+    韩国劳动环境调查 · Korean Working Conditions Survey
+  </div>
+  <h1 class="hero-title">工业安全健康状况<br>可视化分析系统</h1>
+  <p class="hero-sub">基于2006年第1次KWCS政府认可统计（承认统计 제380002호），覆盖全国16个地区10,043名劳动者的实证数据深度分析</p>
+  <div class="hero-kpis">
+    <div class="kpi-card" style="--kpi-color:var(--accent-cyan);">
+      <div class="kpi-label">调查样本总量</div>
+      <div class="kpi-value" style="color:var(--accent-cyan);" id="kpi1">0</div>
+      <div class="kpi-unit">名就业劳动者</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--accent-amber);">
+      <div class="kpi-label">平均每周工时</div>
+      <div class="kpi-value" style="color:var(--accent-amber);" id="kpi2">0</div>
+      <div class="kpi-unit">小时 · 超法定标准</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--accent-red);">
+      <div class="kpi-label">工作风险认知率</div>
+      <div class="kpi-value" style="color:var(--accent-red);" id="kpi3">0</div>
+      <div class="kpi-unit">% 认为存在安全风险</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--accent-purple);">
+      <div class="kpi-label">夜班劳动者</div>
+      <div class="kpi-value" style="color:var(--accent-purple);" id="kpi4">0</div>
+      <div class="kpi-unit">名 · 22:00~05:00</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:var(--accent-green);">
+      <div class="kpi-label">覆盖地区</div>
+      <div class="kpi-value" style="color:var(--accent-green);">16</div>
+      <div class="kpi-unit">全国特广域市道</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 1: 就业结构 -->
+<section>
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">01 · Employment Structure</div>
+      <div class="section-title">就业结构与规模分析</div>
+    </div>
+    <div class="grid-2">
+      <!-- 雇用形态 -->
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">雇用形态分布</div>
+            <div class="chart-card-sub">임금근로자 · 자영업 · 고용주</div>
+          </div>
+          <span class="chart-badge badge-blue">N=10,043</span>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#2563EB;"></span>임금근로자 (受雇劳动者) 22.3%</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#06B6D4;"></span>자영업 (自营业) 7.3%</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#8B5CF6;"></span>고용주 (雇主) 70.4%</span>
+        </div>
+        <div style="position:relative;width:100%;height:260px;">
+          <canvas id="empChart" role="img" aria-label="雇用形态分布饼图：受雇劳动者22.3%，自营业7.3%，雇主70.4%">受雇劳动者2236名，自营业732名，雇主7075名。</canvas>
+        </div>
+      </div>
+      <!-- 企业规模 -->
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">企业规模结构</div>
+            <div class="chart-card-sub">사업체 종업원 수 기준</div>
+          </div>
+          <span class="chart-badge badge-amber">규모별</span>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#F59E0B;"></span>小微企业（1-9名）</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#3B82F6;"></span>中型企业（10-299名）</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#8B5CF6;"></span>大型企业（300名+）</span>
+        </div>
+        <div style="position:relative;width:100%;height:260px;">
+          <canvas id="sizeChart" role="img" aria-label="企业规模横向条形图">企业规模从1名到1000名以上的分布。</canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 2: 工作时间 -->
+<section>
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">02 · Working Hours</div>
+      <div class="section-title">工作时间与强度分析</div>
+    </div>
+    <div class="grid-2">
+      <!-- 工时分布 -->
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">每周工时分布</div>
+            <div class="chart-card-sub">주당 근무시간 분포 · 법정기준 40시간</div>
+          </div>
+          <span class="chart-badge badge-red">평균 50.8시간</span>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#10B981;"></span>≤40h 合规 34.8%</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#F59E0B;"></span>41-52h 中等 28.1%</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#F97316;"></span>53-60h 较长 17.8%</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#EF4444;"></span>>60h 超长 19.4%</span>
+        </div>
+        <div style="position:relative;width:100%;height:260px;">
+          <canvas id="wtimeChart" role="img" aria-label="每周工时分布：40小时以下34.8%，41-52小时28.1%，53-60小时17.8%，60小时以上19.4%">10043名劳动者每周工时分布数据。</canvas>
+        </div>
+      </div>
+      <!-- 工时数据 -->
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">工时关键指标</div>
+            <div class="chart-card-sub">근무시간 · 야간근무 · 주말근무</div>
+          </div>
+          <span class="chart-badge badge-amber">근무패턴</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">夜班劳动者（月1次以上）</span>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="stat-row-bar"><div class="stat-row-fill" style="width:22.6%;background:var(--accent-purple);"></div></div>
+            <span class="stat-row-value" style="color:var(--accent-purple);">2,268名</span>
+          </div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">超60小时/周劳动者</span>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="stat-row-bar"><div class="stat-row-fill" style="width:19.4%;background:var(--accent-red);"></div></div>
+            <span class="stat-row-value" style="color:var(--accent-red);">1,944名</span>
+          </div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">合法工时（≤40h）劳动者</span>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="stat-row-bar"><div class="stat-row-fill" style="width:34.8%;background:var(--accent-green);"></div></div>
+            <span class="stat-row-value" style="color:var(--accent-green);">3,494名</span>
+          </div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">超法定工时劳动者</span>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="stat-row-bar"><div class="stat-row-fill" style="width:65.2%;background:var(--accent-amber);"></div></div>
+            <span class="stat-row-value" style="color:var(--accent-amber);">6,544名</span>
+          </div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">平均日通勤时间</span>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="stat-row-bar"><div class="stat-row-fill" style="width:50%;background:var(--accent-cyan);"></div></div>
+            <span class="stat-row-value" style="color:var(--accent-cyan);">分钟/天</span>
+          </div>
+        </div>
+        <div style="margin-top:20px;padding:16px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;">
+          <div style="font-size:12px;color:#FCA5A5;margin-bottom:4px;">⚠ 过劳预警</div>
+          <div style="font-size:13px;color:var(--text-secondary);">65.2%的劳动者每周工时超过40小时法定标准，其中19.4%处于<span style="color:var(--accent-red);font-weight:500;">极端过劳</span>状态（>60h/周）</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 3: 物理与人体工学危害 -->
+<section>
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">03 · Physical & Ergonomic Hazards</div>
+      <div class="section-title">职业危害因素暴露分析</div>
+    </div>
+    <div class="grid-2">
+      <!-- 物理危害 -->
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">物理化学危害暴露率</div>
+            <div class="chart-card-sub">물리·화학적 유해요인 · 고노출(근무시간 3/4이상)</div>
+          </div>
+          <span class="chart-badge badge-red">高暴露率</span>
+        </div>
+        <div class="hazard-list" id="physicalHazards"></div>
+      </div>
+      <!-- 人体工学危害 -->
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">人体工学危害暴露率</div>
+            <div class="chart-card-sub">근골격계 유해요인 · 작업자세·반복동작</div>
+          </div>
+          <span class="chart-badge badge-amber">근골격계</span>
+        </div>
+        <div class="hazard-list" id="ergHazards"></div>
+        <div style="margin-top:20px;padding:16px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:8px;">
+          <div style="font-size:12px;color:#FCD34D;margin-bottom:6px;">📊 근골격계 위험 핵심 발견</div>
+          <div style="font-size:13px;color:var(--text-secondary);">
+            <b style="color:var(--text-primary);">42.8%</b>的劳动者长期从事反复性手臂动作，<b style="color:var(--text-primary);">32.5%</b>长期站立作业——是肌肉骨骼疾病的主要危险因素。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 4: 健康损害 -->
+<section>
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">04 · Health Outcomes</div>
+      <div class="section-title">工作相关健康损害现状</div>
+    </div>
+    <div class="chart-card reveal" style="margin-bottom:24px;">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">主要工作相关健康问题（自述）</div>
+          <div class="chart-card-sub">업무로 인한 건강 손상 유형별 현황 · 복수응답</div>
+        </div>
+        <span class="chart-badge badge-red">건강 손상</span>
+      </div>
+      <div class="health-items" id="healthItems"></div>
+    </div>
+    <div class="grid-2">
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">健康问题分类统计</div>
+            <div class="chart-card-sub">신체적·정신적·기타 건강문제</div>
+          </div>
+          <span class="chart-badge badge-red">유형별</span>
+        </div>
+        <div style="position:relative;width:100%;height:280px;">
+          <canvas id="healthChart" role="img" aria-label="工作相关健康问题柱状图">应力、疲劳、肌肉痛、腰痛等健康问题统计。</canvas>
+        </div>
+      </div>
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">职场满意度分析</div>
+            <div class="chart-card-sub">작업환경·조건 전반적 만족도</div>
+          </div>
+          <span class="chart-badge badge-green">만족도</span>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#10B981;"></span>매우만족 9.2%</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#3B82F6;"></span>대체로만족 56.7%</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#F59E0B;"></span>불만족 29.2%</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#EF4444;"></span>매우불만족 4.8%</span>
+        </div>
+        <div style="position:relative;width:100%;height:240px;">
+          <canvas id="satChart" role="img" aria-label="职场满意度分布：非常满意9.2%，大体满意56.7%，不满意29.2%，非常不满意4.8%">满意度分布数据。</canvas>
+        </div>
+        <div style="margin-top:16px;padding:14px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:8px;">
+          <div style="font-size:13px;color:var(--text-secondary);">综合满意率 <b style="color:var(--accent-green);">65.9%</b> · 不满率 <b style="color:var(--accent-amber);">34.1%</b> — 工时过长与安全风险是主要不满原因</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 5: 职场暴力与歧视 -->
+<section>
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">05 · Violence & Discrimination</div>
+      <div class="section-title">职场暴力与歧视现状</div>
+    </div>
+    <div class="grid-2">
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">职场暴力 · 歧视 事件数</div>
+            <div class="chart-card-sub">최근 12개월 내 경험 · 직장 내 폭력·차별</div>
+          </div>
+          <span class="chart-badge badge-red">인권침해</span>
+        </div>
+        <div class="harassment-grid" id="harassmentGrid"></div>
+      </div>
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">소득 분포 분석</div>
+            <div class="chart-card-sub">월평균 세후 소득 구간별 분포</div>
+          </div>
+          <span class="chart-badge badge-blue">소득</span>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#2563EB;"></span>月收入分布</span>
+        </div>
+        <div style="position:relative;width:100%;height:280px;">
+          <canvas id="incomeChart" role="img" aria-label="月均税后收入分布柱状图">从50万韩元以下到300万韩元以上的收入分布。</canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 6: 地区分布 -->
+<section>
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">06 · Regional Distribution</div>
+      <div class="section-title">全国地区样本分布</div>
+    </div>
+    <div class="chart-card reveal">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">16개 시·도별 조사 표본 분포</div>
+          <div class="chart-card-sub">지역별 취업자 조사 참여 현황</div>
+        </div>
+        <span class="chart-badge badge-blue">지역별</span>
+      </div>
+      <div class="region-grid" id="regionGrid"></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SECTION 7: 教育与收入 -->
+<section>
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">07 · Education & Income Correlation</div>
+      <div class="section-title">学历与收入结构分析</div>
+    </div>
+    <div class="grid-2">
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">学历构成</div>
+            <div class="chart-card-sub">최종 학력 분포 (전체 응답자 기준)</div>
+          </div>
+          <span class="chart-badge badge-blue">교육수준</span>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#8B5CF6;"></span>高等学历（大学+）</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#2563EB;"></span>高中</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#06B6D4;"></span>初中以下</span>
+        </div>
+        <div style="position:relative;width:100%;height:260px;">
+          <canvas id="eduChart" role="img" aria-label="学历构成：无学历130人，小学713人，初中1050人，高中4250人，大学3444人，研究生456人">学历构成数据。</canvas>
+        </div>
+      </div>
+      <div class="chart-card reveal">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">安全信息提供与风险认知</div>
+            <div class="chart-card-sub">안전보건 정보제공 수준 vs 위험 인식</div>
+          </div>
+          <span class="chart-badge badge-green">안전인식</span>
+        </div>
+        <div style="padding:16px 0;">
+          <div style="margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:13px;color:var(--text-secondary);">认为工作存在安全/健康风险</span>
+              <span style="font-size:14px;font-weight:600;color:var(--accent-red);">43.5%</span>
+            </div>
+            <div style="background:rgba(255,255,255,0.05);border-radius:6px;height:12px;overflow:hidden;">
+              <div style="width:43.5%;height:100%;background:linear-gradient(90deg,var(--accent-red),rgba(239,68,68,0.6));border-radius:6px;"></div>
+            </div>
+          </div>
+          <div style="margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:13px;color:var(--text-secondary);">曾因工作导致健康损害</span>
+              <span style="font-size:14px;font-weight:600;color:var(--accent-amber);">~38%</span>
+            </div>
+            <div style="background:rgba(255,255,255,0.05);border-radius:6px;height:12px;overflow:hidden;">
+              <div style="width:38%;height:100%;background:linear-gradient(90deg,var(--accent-amber),rgba(245,158,11,0.6));border-radius:6px;"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:13px;color:var(--text-secondary);">충분한 안전정보 제공 받음</span>
+              <span style="font-size:14px;font-weight:600;color:var(--accent-green);">~62%</span>
+            </div>
+            <div style="background:rgba(255,255,255,0.05);border-radius:6px;height:12px;overflow:hidden;">
+              <div style="width:62%;height:100%;background:linear-gradient(90deg,var(--accent-green),rgba(16,185,129,0.6));border-radius:6px;"></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div style="padding:14px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:8px;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:var(--accent-green);">56.5%</div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">认为无安全风险</div>
+          </div>
+          <div style="padding:14px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:var(--accent-red);">43.5%</div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">认为存在安全风险</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- DATA SOURCE FOOTER -->
+<section style="padding:40px 0;">
+  <div class="container">
+    <div class="chart-card reveal" style="background:rgba(37,99,235,0.05);border-color:rgba(37,99,235,0.2);">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;align-items:center;">
+        <div>
+          <div style="font-size:11px;color:var(--accent-blue);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">数据来源</div>
+          <div style="font-size:15px;font-weight:500;">제1차 근로환경조사 (KWCS-1)</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">국가승인통계 승인번호 제380002호 · 2006</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-bottom:4px;">주관기관</div>
+          <div style="font-size:13px;">안전보건공단 산업안전보건연구원</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Korea Occupational Safety & Health Agency</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-bottom:4px;">조사 설계</div>
+          <div style="font-size:13px;">유럽근로환경조사(EWCS) 기반 개발</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Eurofound MOU · 한국 독립 판권</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-bottom:4px;">통계법 보호</div>
+          <div style="font-size:13px;">제33조 비밀 보호 적용</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">익명 처리 · 학술연구 전용</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>KWCS 工业安全健康状况可视化系统 · 数据基准：제1차 근로환경조사 2006 · N=10,043</p>
+    <p style="margin-top:8px;">本系统仅用于学术研究与政策分析 · 原始数据受《통계법 제33조》保护</p>
+  </div>
+</footer>
+
+<script>
+/* ── KPI COUNTERS ── */
+function animateCounter(el, target, suffix='', duration=2000){
+  const start = performance.now();
+  const isFloat = String(target).includes('.');
+  function step(now){
+    const p = Math.min((now-start)/duration,1);
+    const ease = 1-Math.pow(1-p,4);
+    const v = target*ease;
+    el.textContent = isFloat ? v.toFixed(1)+suffix : Math.round(v).toLocaleString()+suffix;
+    if(p<1) requestAnimationFrame(step);
+    else el.textContent = isFloat ? target.toFixed(1)+suffix : target.toLocaleString()+suffix;
+  }
+  requestAnimationFrame(step);
+}
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    animateCounter(document.getElementById('kpi1'),10043);
+    animateCounter(document.getElementById('kpi2'),50.8,'',1500);
+    animateCounter(document.getElementById('kpi3'),43.5,'',1800);
+    animateCounter(document.getElementById('kpi4'),2268);
+  },400);
+});
+
+/* ── SCROLL REVEAL ── */
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* ── CHART.JS CONFIG ── */
+Chart.defaults.color='#8B9BB8';
+Chart.defaults.font.family="'Space Grotesk','Noto Sans SC',sans-serif";
+
+/* Employment Type - Doughnut */
+new Chart(document.getElementById('empChart'),{
+  type:'doughnut',
+  data:{
+    labels:['임금근로자','자영업','고용주'],
+    datasets:[{
+      data:[2236,732,7075],
+      backgroundColor:['#2563EB','#06B6D4','#8B5CF6'],
+      borderColor:'#141929',borderWidth:3,
+      hoverOffset:8
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    cutout:'65%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed.toLocaleString()}명 (${(ctx.parsed/10043*100).toFixed(1)}%)`}}},
+    animation:{animateRotate:true,duration:1200}
+  }
+});
+
+/* Company Size - Horizontal Bar */
+new Chart(document.getElementById('sizeChart'),{
+  type:'bar',
+  data:{
+    labels:['1명','2-4명','5-9명','10-49명','50-99명','100-299명','300-999명','1000명+'],
+    datasets:[{
+      label:'사업체 수',
+      data:[2310,1333,1136,1753,721,698,572,1441],
+      backgroundColor:['#F59E0B','#F59E0B','#F59E0B','#3B82F6','#3B82F6','#3B82F6','#8B5CF6','#8B5CF6'],
+      borderRadius:4,borderSkipped:false
+    }]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.parsed.x.toLocaleString()}명`}}},
+    scales:{x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#8B9BB8'}},y:{grid:{display:false},ticks:{color:'#8B9BB8',font:{size:11}}}},
+    animation:{duration:1200}
+  }
+});
+
+/* Weekly Hours - Doughnut */
+new Chart(document.getElementById('wtimeChart'),{
+  type:'doughnut',
+  data:{
+    labels:['≤40시간','41-52시간','53-60시간','>60시간'],
+    datasets:[{
+      data:[3494,2817,1783,1944],
+      backgroundColor:['#10B981','#F59E0B','#F97316','#EF4444'],
+      borderColor:'#141929',borderWidth:3,
+      hoverOffset:8
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,cutout:'60%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed.toLocaleString()}명`}}},
+    animation:{duration:1400}
+  }
+});
+
+/* Health Issues - Bar */
+new Chart(document.getElementById('healthChart'),{
+  type:'bar',
+  data:{
+    labels:['스트레스','근육통','전신피로','요통','두통','불면증','피부','우울'],
+    datasets:[{
+      label:'응답자 수',
+      data:[1929,1907,1787,1736,1169,568,505,467],
+      backgroundColor:'rgba(239,68,68,0.7)',
+      borderColor:'#EF4444',borderWidth:1,
+      borderRadius:4
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.parsed.y.toLocaleString()}명 (${(ctx.parsed.y/10043*100).toFixed(1)}%)`}}},
+    scales:{x:{grid:{display:false},ticks:{color:'#8B9BB8',font:{size:10},maxRotation:0}},y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#8B9BB8'}}},
+    animation:{duration:1200}
+  }
+});
+
+/* Satisfaction - Doughnut */
+new Chart(document.getElementById('satChart'),{
+  type:'doughnut',
+  data:{
+    labels:['매우만족','대체로만족','불만족','매우불만족'],
+    datasets:[{
+      data:[927,5697,2935,484],
+      backgroundColor:['#10B981','#3B82F6','#F59E0B','#EF4444'],
+      borderColor:'#141929',borderWidth:3,
+      hoverOffset:8
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,cutout:'55%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed.toLocaleString()}명`}}},
+    animation:{duration:1200}
+  }
+});
+
+/* Income - Bar */
+new Chart(document.getElementById('incomeChart'),{
+  type:'bar',
+  data:{
+    labels:['<50만','50-100만','100-150만','150-200만','200-250만','250-300만','>300만'],
+    datasets:[{
+      label:'응답자 수',
+      data:[502,1820,2134,1903,1424,884,1376],
+      backgroundColor:[
+        'rgba(37,99,235,0.5)','rgba(37,99,235,0.6)','rgba(37,99,235,0.75)',
+        'rgba(37,99,235,0.85)','rgba(6,182,212,0.75)','rgba(6,182,212,0.85)','rgba(6,182,212,0.95)'
+      ],
+      borderRadius:4
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.parsed.y.toLocaleString()}명`}}},
+    scales:{x:{grid:{display:false},ticks:{color:'#8B9BB8',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#8B9BB8'}}},
+    animation:{duration:1200}
+  }
+});
+
+/* Education - Doughnut */
+new Chart(document.getElementById('eduChart'),{
+  type:'doughnut',
+  data:{
+    labels:['무학','초등','중학','고등','대학교','대학원이상'],
+    datasets:[{
+      data:[130,713,1050,4250,3444,456],
+      backgroundColor:['#374151','#4B5563','#06B6D4','#2563EB','#8B5CF6','#A78BFA'],
+      borderColor:'#141929',borderWidth:3,hoverOffset:8
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,cutout:'60%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed.toLocaleString()}명 (${(ctx.parsed/10043*100).toFixed(1)}%)`}}},
+    animation:{duration:1200}
+  }
+});
+
+/* ── PHYSICAL HAZARD BARS ── */
+const physData=[
+  {name:'소음',pct:10.6,color:'#EF4444'},
+  {name:'고온',pct:11.0,color:'#F97316'},
+  {name:'분진/흄',pct:8.8,color:'#F59E0B'},
+  {name:'진동(손)',pct:6.6,color:'#EAB308'},
+  {name:'간접흡연',pct:4.8,color:'#84CC16'},
+  {name:'저온',pct:3.3,color:'#06B6D4'},
+  {name:'유기용제',pct:1.8,color:'#8B5CF6'},
+  {name:'화학물질',pct:1.8,color:'#6366F1'},
+  {name:'감염물질',pct:0.7,color:'#EC4899'},
+];
+const phEl=document.getElementById('physicalHazards');
+physData.forEach(d=>{
+  phEl.innerHTML+=`<div class="hazard-item">
+    <span class="hazard-name">${d.name}</span>
+    <div class="hazard-bar-wrap">
+      <div class="hazard-bar" style="width:0%;background:${d.color};--target:${d.pct/15*100}%" data-target="${d.pct/15*100}"></div>
+    </div>
+    <span class="hazard-pct">${d.pct}%</span>
+  </div>`;
+});
+
+/* ── ERG HAZARD BARS ── */
+const ergData=[
+  {name:'반복동작',pct:42.8,color:'#EF4444'},
+  {name:'장시간서있음',pct:32.5,color:'#F97316'},
+  {name:'불편한자세',pct:31.1,color:'#F59E0B'},
+  {name:'물건운반',pct:12.7,color:'#EAB308'},
+  {name:'사람운반',pct:1.2,color:'#84CC16'},
+];
+const ergEl=document.getElementById('ergHazards');
+ergData.forEach(d=>{
+  ergEl.innerHTML+=`<div class="hazard-item">
+    <span class="hazard-name">${d.name}</span>
+    <div class="hazard-bar-wrap">
+      <div class="hazard-bar" style="width:0%;background:${d.color};" data-target="${d.pct}"></div>
+    </div>
+    <span class="hazard-pct">${d.pct}%</span>
+  </div>`;
+});
+
+/* Animate bars on scroll */
+const barObserver=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.hazard-bar').forEach(bar=>{
+        bar.style.width=bar.dataset.target+'%';
+      });
+    }
+  });
+},{threshold:0.2});
+document.querySelectorAll('.hazard-list').forEach(el=>barObserver.observe(el));
+
+/* ── HEALTH ITEMS ── */
+const healthData=[
+  {name:'스트레스',ko:'压力',n:1929,color:'#EF4444'},
+  {name:'근육통',ko:'肌肉痛',n:1907,color:'#F97316'},
+  {name:'전신피로',ko:'全身疲劳',n:1787,color:'#F59E0B'},
+  {name:'요통',ko:'腰痛',n:1736,color:'#EAB308'},
+  {name:'두통',ko:'头痛',n:1169,color:'#84CC16'},
+  {name:'불면증',ko:'失眠',n:568,color:'#06B6D4'},
+  {name:'피부',ko:'皮肤问题',n:505,color:'#8B5CF6'},
+  {name:'우울',ko:'抑郁',n:467,color:'#EC4899'},
+];
+const hiEl=document.getElementById('healthItems');
+healthData.forEach(d=>{
+  hiEl.innerHTML+=`<div class="health-item">
+    <div class="health-num" style="color:${d.color};">${d.n.toLocaleString()}</div>
+    <div class="health-lbl">${d.ko}</div>
+    <div class="health-pct">${(d.n/10043*100).toFixed(1)}%</div>
+  </div>`;
+});
+
+/* ── HARASSMENT GRID ── */
+const harassData=[
+  {icon:'🎂',label:'나이차별 (年龄歧视)',n:332,total:10043},
+  {icon:'⚧',label:'성차별 (性别歧视)',n:136,total:10043},
+  {icon:'🤜',label:'신체폭행 위협 (人身威胁)',n:94,total:10043},
+  {icon:'💬',label:'성희롱 (性骚扰)',n:62,total:10043},
+  {icon:'👥',label:'왕따/괴롭힘 (欺凌骚扰)',n:56,total:10043},
+];
+const hgEl=document.getElementById('harassmentGrid');
+harassData.forEach(d=>{
+  hgEl.innerHTML+=`<div class="harass-item">
+    <span class="harass-icon">${d.icon}</span>
+    <span class="harass-label">${d.label}</span>
+    <div style="text-align:right;">
+      <div class="harass-count">${d.n.toLocaleString()}</div>
+      <div class="harass-rate">${(d.n/d.total*100).toFixed(1)}% 경험</div>
+    </div>
+  </div>`;
+});
+
+/* ── REGION GRID ── */
+const regionData=[
+  {name:'서울',n:1430},{name:'경기',n:1631},{name:'부산',n:704},{name:'대구',n:540},
+  {name:'인천',n:572},{name:'경남',n:675},{name:'경북',n:650},{name:'충남',n:523},
+  {name:'전남',n:530},{name:'전북',n:485},{name:'충북',n:444},{name:'강원',n:440},
+  {name:'대전',n:399},{name:'광주',n:398},{name:'제주',n:279},{name:'울산',n:343},
+];
+const maxR=Math.max(...regionData.map(r=>r.n));
+const rgEl=document.getElementById('regionGrid');
+regionData.forEach(d=>{
+  const ratio=d.n/maxR;
+  const intensity=Math.round(ratio*80+20);
+  rgEl.innerHTML+=`<div class="region-cell">
+    <div class="region-cell-name">${d.name}</div>
+    <div class="region-cell-val" style="color:rgba(37,99,235,${0.4+ratio*0.6});">${d.n.toLocaleString()}</div>
+  </div>`;
+});
+</script>
+</body>
+</html>
